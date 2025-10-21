@@ -13,33 +13,45 @@ export default function CarListPage() {
   const [search, setSearch] = useState("");
   const [selectedBrand, setSelectedBrand] = useState("");
   const [selectedYear, setSelectedYear] = useState("");
+  const [loading, setLoading] = useState(true);
 
-  // Fetch data from Strapi
+  // ✅ Load data from Strapi once
   useEffect(() => {
     async function loadData() {
       try {
-        const carData = await fetchAPI("/cars?populate=*");
-        const brandData = await fetchAPI("/brands");
-        const yearData = await fetchAPI("/released-years");
+        setLoading(true);
+        const carRes = await fetchAPI("/cars?populate=*");
+        const brandRes = await fetchAPI("/brands");
+        const yearRes = await fetchAPI("/released-years");
 
-        setCars(carData);
-        setFilteredCars(carData);
-        setBrands(brandData);
-        setYears(yearData);
+        // Ensure data exists and normalize
+        const carList = Array.isArray(carRes) ? carRes : carRes.data || [];
+        const brandList = Array.isArray(brandRes) ? brandRes : brandRes.data || [];
+        const yearList = Array.isArray(yearRes) ? yearRes : yearRes.data || [];
+
+        setCars(carList);
+        setFilteredCars(carList);
+        setBrands(brandList);
+        setYears(yearList);
       } catch (err) {
-        console.error("Error fetching data:", err);
+        console.error("Error loading data:", err);
+      } finally {
+        setLoading(false);
       }
     }
+
     loadData();
   }, []);
 
-  // Filter logic
+  // ✅ Client-side filter logic
   useEffect(() => {
-    let results = [...cars];
+    if (!cars.length) return;
 
-    if (search) {
+    let result = [...cars];
+
+    if (search.trim() !== "") {
       const term = search.toLowerCase();
-      results = results.filter(
+      result = result.filter(
         (c) =>
           c.name.toLowerCase().includes(term) ||
           (c.description && c.description.toLowerCase().includes(term))
@@ -47,24 +59,27 @@ export default function CarListPage() {
     }
 
     if (selectedBrand) {
-      results = results.filter((c) => c.brand?.Name === selectedBrand);
+      result = result.filter(
+        (c) => c.brand?.Name?.toLowerCase() === selectedBrand.toLowerCase()
+      );
     }
 
     if (selectedYear) {
-      results = results.filter(
+      result = result.filter(
         (c) => c.released_year?.releasedYear === selectedYear
       );
     }
 
-    setFilteredCars(results);
+    setFilteredCars(result);
   }, [search, selectedBrand, selectedYear, cars]);
 
   return (
     <main className="max-w-7xl mx-auto p-6 space-y-10">
+      {/* Header */}
       <header className="text-center">
         <h1 className="text-4xl font-bold text-indigo-600">🚗 Car List</h1>
         <p className="text-gray-500 dark:text-gray-400 mt-2">
-          Browse, search, and filter cars from the collection
+          Browse and search all available cars
         </p>
       </header>
 
@@ -105,8 +120,10 @@ export default function CarListPage() {
         </select>
       </div>
 
-      {/* Results */}
-      {filteredCars.length === 0 ? (
+      {/* Loading / Empty / Grid */}
+      {loading ? (
+        <p className="text-center text-gray-500 mt-10">Loading cars...</p>
+      ) : filteredCars.length === 0 ? (
         <p className="text-center text-gray-500 mt-10">No cars found.</p>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
