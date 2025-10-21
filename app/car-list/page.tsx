@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Search, X } from "lucide-react";
+import Link from "next/link";
 
 
 export default function CarListPage() {
@@ -159,7 +160,9 @@ export default function CarListPage() {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredCars.map((car) => (
-            <CarCard key={car.id} car={car} />
+            <Link key={car.documentId} href={`/car/${car.documentId}`}>
+            <CarCard car={car} />
+          </Link>
           ))}
         </div>
       )}
