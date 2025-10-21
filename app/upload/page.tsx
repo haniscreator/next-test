@@ -14,7 +14,7 @@ const STRAPI_TOKEN = process.env.NEXT_PUBLIC_STRAPI_TOKEN || "";
 
 export default function UploadCarPage() {
   const router = useRouter();
-  const { isSignedIn } = useUser();
+  const { isSignedIn, user } = useUser(); // ✅ include user info
   const [brands, setBrands] = useState<any[]>([]);
   const [years, setYears] = useState<any[]>([]);
   const [isUploading, setIsUploading] = useState(false);
@@ -57,9 +57,11 @@ export default function UploadCarPage() {
     setIsUploading(true);
 
     try {
+      const userEmail = user?.primaryEmailAddress?.emailAddress || "anonymous@unknown.com"; // ✅ get user email
+
       let uploadedImageId: number | null = null;
 
-      // 1️⃣ Upload image first
+      // 1️⃣ Upload image first (if provided)
       if (form.image) {
         const fd = new FormData();
         fd.append("files", form.image);
@@ -80,26 +82,18 @@ export default function UploadCarPage() {
         const uploaded = await uploadRes.json();
         const documentId = uploaded?.[0]?.documentId;
 
-        // 2️⃣ Refetch uploaded image to get numeric ID
+        // Refetch image to get numeric ID
         const fileRes = await fetch(
           `${STRAPI_URL.replace("/api", "")}/api/upload/files?filters[documentId][$eq]=${documentId}`,
           {
-            headers: {
-              Authorization: `Bearer ${STRAPI_TOKEN}`,
-            },
+            headers: { Authorization: `Bearer ${STRAPI_TOKEN}` },
           }
         );
-
-        if (!fileRes.ok) {
-          const errText = await fileRes.text();
-          throw new Error(`Image refetch failed: ${errText}`);
-        }
-
         const fileData = await fileRes.json();
         uploadedImageId = fileData?.[0]?.id;
       }
 
-      // 3️⃣ Build payload
+      // 2️⃣ Build payload
       const payload = {
         data: {
           name: form.name,
@@ -107,13 +101,14 @@ export default function UploadCarPage() {
           color: form.color,
           price: form.price,
           isFeature: form.isFeature,
+          userEmail, // ✅ added this
           brand: form.brand ? { connect: [form.brand] } : undefined,
           released_year: form.released_year ? { connect: [form.released_year] } : undefined,
           image: uploadedImageId ? uploadedImageId : undefined,
         },
       };
 
-      // 4️⃣ Create car entry
+      // 3️⃣ Send request to Strapi
       const res = await fetch(`${STRAPI_URL}/cars`, {
         method: "POST",
         headers: {
@@ -128,26 +123,11 @@ export default function UploadCarPage() {
         throw new Error(`Car creation failed: ${text}`);
       }
 
-      setMessage("✅ Car uploaded successfully!");
+      // 4️⃣ Done
       window.alert("✅ Car uploaded successfully!");
-
-      // Reset form
-      setForm({
-        name: "",
-        description: "",
-        color: "",
-        price: "",
-        isFeature: false,
-        brand: "",
-        released_year: "",
-        image: null,
-      });
-
-      // 5️⃣ Redirect after success
       router.push("/car-list");
     } catch (err: any) {
       console.error(err);
-      setMessage(`❌ Failed to upload car. ${err.message}`);
       window.alert(`❌ Failed to upload car. ${err.message}`);
     } finally {
       setIsUploading(false);
@@ -159,8 +139,6 @@ export default function UploadCarPage() {
   return (
     <div className="max-w-2xl mx-auto p-6 bg-white dark:bg-gray-900 rounded-xl shadow">
       <h1 className="text-2xl font-bold mb-6">Upload New Car</h1>
-
-      {message && <div className="mb-4 text-sm p-3 rounded bg-gray-100 dark:bg-gray-800">{message}</div>}
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <Input name="name" placeholder="Car Name" value={form.name} onChange={handleChange} required />
