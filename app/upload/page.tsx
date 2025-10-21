@@ -1,297 +1,197 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { useUser, SignInButton } from "@clerk/nextjs";
-import { fetchAPI } from "@/lib/api";
+import { useState, useEffect } from "react";
+import { useUser } from "@clerk/nextjs";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectItem,
-} from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
-import { ArrowUp } from "lucide-react";
+import { Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 
-const STRAPI = process.env.NEXT_PUBLIC_STRAPI_URL || "http://localhost:1337/api";
+const STRAPI_URL = process.env.NEXT_PUBLIC_STRAPI_URL || "http://localhost:1337/api";
+const STRAPI_TOKEN = process.env.NEXT_PUBLIC_STRAPI_TOKEN || ""; // 👈 from .env.local
 
-export default function UploadPage() {
-  const router = useRouter();
+export default function UploadCarPage() {
   const { isSignedIn } = useUser();
-
-  const [loading, setLoading] = useState(false);
   const [brands, setBrands] = useState<any[]>([]);
   const [years, setYears] = useState<any[]>([]);
+  const [form, setForm] = useState({
+    name: "",
+    description: "",
+    color: "",
+    price: "",
+    isFeature: false,
+    brand: "",
+    released_year: "",
+    image: null as File | null,
+  });
+  const [message, setMessage] = useState("");
 
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
-  const [color, setColor] = useState("");
-  const [isFeature, setIsFeature] = useState(false);
-  const [brandId, setBrandId] = useState<string | number>("");
-  const [yearId, setYearId] = useState<string | number>("");
-  const [price, setPrice] = useState<number | "">("");
-  const [file, setFile] = useState<File | null>(null);
-  const [preview, setPreview] = useState<string | null>(null);
-
-  // Load brands & years
+  // Load brand + year dropdowns
   useEffect(() => {
-    async function load() {
-      try {
-        const b = await fetchAPI("/brands");
-        const y = await fetchAPI("/released-years");
-        setBrands(b ?? []);
-        setYears(y ?? []);
-      } catch (err) {
-        console.error(err);
-        alert("Failed to load dropdown data.");
-      }
-    }
-    load();
+    const fetchOptions = async () => {
+      const [brandsRes, yearsRes] = await Promise.all([
+        fetch(`${STRAPI_URL}/brands`).then((res) => res.json()),
+        fetch(`${STRAPI_URL}/released-years`).then((res) => res.json()),
+      ]);
+      setBrands(brandsRes.data || []);
+      setYears(yearsRes.data || []);
+    };
+    fetchOptions();
   }, []);
 
-  // preview when file change
-  useEffect(() => {
-    if (!file) {
-      setPreview(null);
-      return;
-    }
-    const url = URL.createObjectURL(file);
-    setPreview(url);
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
-
-  // If not signed in → show sign-in CTA instead of form
-  if (!isSignedIn) {
-    return (
-      <main className="max-w-3xl mx-auto p-6">
-        <h1 className="text-2xl font-semibold">You must sign in to upload a car</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Please sign in to access the Upload page.
-        </p>
-        <div className="mt-6">
-          <SignInButton>
-            <Button>Sign in</Button>
-          </SignInButton>
-        </div>
-      </main>
-    );
-  }
-
-  const onFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const f = e.target.files?.[0] ?? null;
-    setFile(f);
+  const handleChange = (e: any) => {
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleImageChange = (e: any) => {
+    setForm((prev) => ({ ...prev, image: e.target.files?.[0] || null }));
+  };
+
+  const handleSubmit = async (e: any) => {
     e.preventDefault();
-
-    if (!name.trim()) return alert("Name is required.");
-    if (!brandId) return alert("Please select a brand.");
-    if (!yearId) return alert("Please select a released year.");
-
-    setLoading(true);
+    setMessage("");
 
     try {
-      let uploadedId: number | null = null;
+      let uploadedImageId: number | null = null;
 
-      // 1️⃣ Upload image (if exists)
-      if (file) {
+      // 🧩 1️⃣ Upload image first
+      if (form.image) {
         const fd = new FormData();
-        fd.append("files", file, file.name);
+        fd.append("files", form.image);
 
-        const upRes = await fetch(`${STRAPI}/upload`, {
+        const uploadRes = await fetch(`${STRAPI_URL.replace("/api", "")}/api/upload`, {
           method: "POST",
+          headers: {
+            Authorization: `Bearer ${STRAPI_TOKEN}`,
+          },
           body: fd,
         });
 
-        if (!upRes.ok) {
-          const txt = await upRes.text();
-          throw new Error(`Upload failed: ${txt}`);
+        if (!uploadRes.ok) {
+          const errorText = await uploadRes.text();
+          throw new Error(`Upload failed: ${errorText}`);
         }
 
-        const upJson = await upRes.json();
-        uploadedId = upJson?.data?.[0]?.id ?? null;
+        const uploaded = await uploadRes.json();
+        const documentId = uploaded?.[0]?.documentId;
+
+        // 🧩 2️⃣ Refetch uploaded image to get numeric ID
+        const fileRes = await fetch(
+          `${STRAPI_URL.replace("/api", "")}/api/upload/files?filters[documentId][$eq]=${documentId}`,
+          {
+            headers: {
+              Authorization: `Bearer ${STRAPI_TOKEN}`,
+            },
+          }
+        );
+
+        if (!fileRes.ok) {
+          const errText = await fileRes.text();
+          throw new Error(`Image refetch failed: ${errText}`);
+        }
+
+        const fileData = await fileRes.json();
+        uploadedImageId = fileData?.[0]?.id;
       }
 
-      // 2️⃣ Create car entry
-      const payload: any = {
+      // 🧩 3️⃣ Build payload
+      const payload = {
         data: {
-          name,
-          description,
-          color,
-          isFeature,
-          price: price === "" ? null : String(price),
-          brand: brandId,
-          released_year: yearId,
+          name: form.name,
+          description: form.description,
+          color: form.color,
+          price: form.price,
+          isFeature: form.isFeature,
+          brand: form.brand ? { connect: [form.brand] } : undefined,
+          released_year: form.released_year ? { connect: [form.released_year] } : undefined,
+          image: uploadedImageId ? uploadedImageId : undefined, // ✅ numeric ID only
         },
       };
 
-      if (uploadedId) payload.data.image = [{ id: uploadedId }];
-
-      const createRes = await fetch(`${STRAPI}/cars`, {
+      // 🧩 4️⃣ Create car entry
+      const res = await fetch(`${STRAPI_URL}/cars`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${STRAPI_TOKEN}`,
+        },
         body: JSON.stringify(payload),
       });
 
-      if (!createRes.ok) {
-        const errTxt = await createRes.text();
-        throw new Error(`Create failed: ${errTxt}`);
+      if (!res.ok) {
+        const text = await res.text();
+        throw new Error(`Car creation failed: ${text}`);
       }
 
-      alert("✅ Car uploaded successfully!");
-      router.push("/car-list");
+      setMessage("✅ Car uploaded successfully!");
+      setForm({
+        name: "",
+        description: "",
+        color: "",
+        price: "",
+        isFeature: false,
+        brand: "",
+        released_year: "",
+        image: null,
+      });
     } catch (err: any) {
-      console.error(err);
-      alert("❌ Failed to upload car. " + (err?.message || ""));
-    } finally {
-      setLoading(false);
+      setMessage(`❌ Failed to upload car. ${err.message}`);
     }
   };
 
+  if (!isSignedIn) return <div className="p-10 text-center text-gray-500">Please log in first.</div>;
+
   return (
-    <main className="max-w-3xl mx-auto p-6">
-      <h1 className="text-2xl font-semibold text-indigo-600 mb-2">Upload New Car</h1>
-      <p className="text-sm text-muted-foreground mb-6">
-        Add a new car to the collection. All fields required except image.
-      </p>
+    <div className="max-w-2xl mx-auto p-6 bg-white dark:bg-gray-900 rounded-xl shadow">
+      <h1 className="text-2xl font-bold mb-6">Upload New Car</h1>
+      {message && <div className="mb-4 text-sm p-3 rounded bg-gray-100 dark:bg-gray-800">{message}</div>}
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <Input name="name" placeholder="Car Name" value={form.name} onChange={handleChange} required />
+        <Textarea name="description" placeholder="Description" value={form.description} onChange={handleChange} rows={3} />
+        <Input name="color" placeholder="Color" value={form.color} onChange={handleChange} />
+        <Input type="number" name="price" placeholder="Price" value={form.price} onChange={handleChange} />
 
-      <form
-        onSubmit={handleSubmit}
-        className="space-y-6 bg-card p-6 rounded-2xl border border-border"
-      >
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-sm font-medium mb-1">Name</label>
-            <Input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Car Name"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium mb-1">Color</label>
-            <Input
-              value={color}
-              onChange={(e) => setColor(e.target.value)}
-              placeholder="white"
-            />
-          </div>
-
-          <div className="md:col-span-2">
-            <label className="block text-sm font-medium mb-1">Description</label>
-            <Textarea
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Describe the car..."
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium mb-1">Brand</label>
-            <Select
-                onValueChange={(v) => setBrandId(v === "all" ? "" : v)}
-                value={brandId ? String(brandId) : "all"}
-                >
-                <SelectTrigger>
-                    <SelectValue placeholder="Choose brand" />
-                </SelectTrigger>
-                <SelectContent>
-                    <SelectItem value="all">All Brands</SelectItem>
-                    {brands.map((b: any) => (
-                    <SelectItem key={b.id} value={b.id}>
-                        {b.Name}
-                    </SelectItem>
-                    ))}
-                </SelectContent>
-                </Select>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium mb-1">Released Year</label>
-            <Select
-            onValueChange={(v) => setYearId(v === "all" ? "" : v)}
-            value={yearId ? String(yearId) : "all"}
-            >
-            <SelectTrigger>
-                <SelectValue placeholder="Choose year" />
-            </SelectTrigger>
-            <SelectContent>
-                <SelectItem value="all">All Years</SelectItem>
-                {years.map((y: any) => (
-                <SelectItem key={y.id} value={y.id}>
-                    {y.releasedYear}
-                </SelectItem>
-                ))}
-            </SelectContent>
-            </Select>
-
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium mb-1">Price</label>
-            <Input
-              value={price}
-              onChange={(e: any) =>
-                setPrice(e.target.value ? Number(e.target.value) : "")
-              }
-              placeholder="100000"
-              type="number"
-            />
-          </div>
-
-          <div className="flex items-center gap-3">
-            <label className="block text-sm font-medium">Featured</label>
-            <Switch
-              checked={isFeature}
-              onCheckedChange={(v: any) => setIsFeature(Boolean(v))}
-            />
-            <span className="text-sm text-muted-foreground">
-              Mark as featured
-            </span>
-          </div>
+        <div className="flex items-center gap-2">
+          <Switch checked={form.isFeature} onCheckedChange={(v) => setForm((p) => ({ ...p, isFeature: v }))} />
+          <label>Is Featured?</label>
         </div>
 
-        {/* File Upload */}
-        <div>
-          <label className="block text-sm font-medium mb-2">
-            Image (optional)
-          </label>
-          <div className="flex items-center gap-4">
-            <input type="file" accept="image/*" onChange={onFileChange} />
-            {preview && (
-              <img
-                src={preview}
-                alt="preview"
-                className="w-28 h-20 object-cover rounded-md"
-              />
-            )}
-          </div>
-        </div>
+        {/* Brand dropdown */}
+        <Select onValueChange={(v) => setForm((p) => ({ ...p, brand: v }))} value={form.brand || ""}>
+          <SelectTrigger>
+            <SelectValue placeholder="Select Brand" />
+          </SelectTrigger>
+          <SelectContent>
+            {brands.map((b) => (
+              <SelectItem key={b.id} value={b.documentId}>
+                {b.Name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
 
-        {/* Actions */}
-        <div className="flex items-center justify-end gap-3">
-          <Button
-            variant="ghost"
-            type="button"
-            onClick={() => router.push("/car-list")}
-          >
-            Cancel
-          </Button>
-          <Button type="submit" disabled={loading}>
-            {loading ? "Uploading..." : (
-              <>
-                <ArrowUp className="w-4 h-4 mr-2" /> Upload
-              </>
-            )}
-          </Button>
-        </div>
+        {/* Year dropdown */}
+        <Select onValueChange={(v) => setForm((p) => ({ ...p, released_year: v }))} value={form.released_year || ""}>
+          <SelectTrigger>
+            <SelectValue placeholder="Select Year" />
+          </SelectTrigger>
+          <SelectContent>
+            {years.map((y) => (
+              <SelectItem key={y.id} value={y.documentId}>
+                {y.releasedYear}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+
+        <Input type="file" accept="image/*" onChange={handleImageChange} />
+
+        <Button type="submit" className="w-full bg-indigo-600 hover:bg-indigo-700 text-white">
+          Upload Car
+        </Button>
       </form>
-    </main>
+    </div>
   );
 }
