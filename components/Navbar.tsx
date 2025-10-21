@@ -19,11 +19,13 @@ export default function Navbar() {
 
   const toggleDarkMode = () => setDarkMode(!darkMode);
 
+  // ✅ Updated Car List path from /cars → /car-list
   const commonLinks = [
     { name: "Home", href: "/" },
-    { name: "Car List", href: "/cars" },
+    { name: "Car List", href: "/car-list" },
     { name: "Contact", href: "/contact" },
   ];
+
   const privateLinks = [{ name: "Upload New Car", href: "/upload" }];
 
   return (
@@ -48,6 +50,7 @@ export default function Navbar() {
                 {link.name}
               </Link>
             ))}
+
             {isSignedIn &&
               privateLinks.map((link) => (
                 <Link
