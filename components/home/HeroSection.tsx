@@ -17,7 +17,7 @@ export default function HeroSection() {
           </div>
   
           <img
-            src="/images/hero-building.jpg"
+            src="/images/hero-building.png"
             alt="Buildings"
             className="mt-10 rounded-2xl shadow-md w-full object-cover"
           />

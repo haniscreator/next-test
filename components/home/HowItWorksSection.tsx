@@ -17,7 +17,7 @@ export default function HowItWorksSection() {
           <div className="relative flex flex-col md:flex-row items-center justify-center gap-10 mt-10">
             <div className="md:w-1/2">
               <img
-                src="/images/phone-demo.jpg"
+                src="/images/phone-demo.png"
                 alt="App Preview"
                 className="rounded-2xl shadow-lg mx-auto"
               />
