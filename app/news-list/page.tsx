@@ -1,4 +1,5 @@
 import { fetchAPI } from "@/lib/api";
+import Footer from "@/components/home/Footer";
 
 export const metadata = {
   title: "ข่าวสารและบทความ | Investree",
@@ -9,13 +10,25 @@ export default async function NewsListPage() {
   // ✅ Fetch from Strapi with image
   const newsData = await fetchAPI("/newses?populate=image");
 
-  // ✅ Sort by release date (latest first)
-  const sortedNews = [...newsData].sort(
+  if (!newsData || newsData.length === 0) {
+    return (
+      <main className="section container text-center text-gray-500">
+        ไม่พบข่าวสารในขณะนี้
+      </main>
+    );
+  }
+
+  // ✅ Filter featured news
+  const featuredNews = newsData
+    .filter((item) => item.isFeatured)
+    .sort((a, b) => new Date(b.releaseDate) - new Date(a.releaseDate));
+
+  const latestNews = featuredNews[0] || null;
+
+  // ✅ All news (including featured)
+  const allNews = [...newsData].sort(
     (a, b) => new Date(b.releaseDate) - new Date(a.releaseDate)
   );
-
-  const latestNews = sortedNews[0];
-  const allNews = sortedNews.slice(1);
 
   // ✅ Helper for image URL
   const getImageUrl = (image) => {
@@ -61,12 +74,12 @@ export default async function NewsListPage() {
       </section>
 
       {/* =======================
-          Latest News
+          Latest Featured News
       ======================= */}
       {latestNews && (
         <section className="section container">
           <h2 className="text-[28px] md:text-[32px] font-bold mb-6 text-investree-black">
-            ข่าวล่าสุด
+            ข่าวเด่น
           </h2>
 
           <div className="grid md:grid-cols-2 gap-8 items-center bg-investree-grayBg rounded-2xl shadow-card p-6">
@@ -110,7 +123,6 @@ export default async function NewsListPage() {
               key={item.id}
               className="bg-investree-grayBg rounded-2xl shadow-card overflow-hidden hover:shadow-lg transition"
             >
-              {/* ✅ Dynamic image from Strapi / Cloudinary */}
               <img
                 src={getImageUrl(item.image)}
                 alt={item.title}
@@ -131,14 +143,8 @@ export default async function NewsListPage() {
             </div>
           ))}
         </div>
-
-        {/* View More */}
-        <div className="text-center mt-10">
-          <button className="btn-outline text-investree-navy border border-investree-navy hover:bg-gray-100">
-            View More ({allNews.length}/{newsData.length})
-          </button>
-        </div>
       </section>
+      <Footer />
     </main>
   );
 }

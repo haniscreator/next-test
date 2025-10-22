@@ -1,7 +1,8 @@
 export default function Footer() {
   return (
     <footer className="bg-investree-navy text-white py-10 text-sm md:text-base">
-      <div className="container grid md:grid-cols-4 gap-8">
+      {/* ✅ Custom local container for balanced padding */}
+      <div className="max-w-6xl mx-auto px-6 md:px-10 grid md:grid-cols-3 gap-8">
         {/* Column 1 */}
         <div>
           <h3 className="font-medium mb-3 text-[18px]">Investree</h3>
