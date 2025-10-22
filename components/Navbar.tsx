@@ -29,7 +29,7 @@ export default function Navbar() {
           <Link href="/" className="hover:text-investree-green transition">
             ลงทุน
           </Link>
-          <Link href="/" className="hover:text-investree-green transition">
+          <Link href="/faq" className="hover:text-investree-green transition">
             คำถามที่พบบ่อย
           </Link>
           <Link href="/news-list" className="hover:text-investree-green transition">

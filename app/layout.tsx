@@ -10,8 +10,8 @@ const outfit = Outfit({
 });
 
 export const metadata = {
-  title: "Car Showcase",
-  description: "Modern Car CMS using Next.js + Strapi + Clerk",
+  title: "Investree",
+  description: "SME Soultion Provider",
 };
 
 export default function RootLayout({
