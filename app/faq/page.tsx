@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import HeroSection from "@/components/faq/HeroSection";
+import FAQFilter from "@/components/faq/FAQFilter";
+import FAQList from "@/components/faq/FAQList";
 import Footer from "@/components/home/Footer";
-import { ChevronDown } from "lucide-react";
 
 export default function FAQPage() {
   const categories = ["หัวข้อทั้งหมด", "ระดมทุน", "ข้อเสนอ", "รับเงิน", "ค้นเงิน"];
-
   const [activeCategory, setActiveCategory] = useState("หัวข้อทั้งหมด");
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
@@ -45,106 +46,24 @@ export default function FAQPage() {
 
   return (
     <main className="bg-white">
-      {/* =======================
-          Hero Section
-      ======================= */}
-      <section
-        className="relative text-center py-[120px] md:py-[150px] bg-center bg-cover bg-no-repeat"
-        style={{ backgroundImage: "url('/images/faq-hero-bg.png')" }}
-      >
-        <div className="absolute inset-0 bg-black/40" />
-        <div className="relative z-10 container text-white">
-          <h1 className="text-[32px] md:text-[44px] font-bold leading-[125%]">
-            คำถามที่พบบ่อย
-          </h1>
-          <p className="mt-3 text-[18px] md:text-[20px] font-light text-white/90 max-w-2xl mx-auto">
-            ที่เป็นประโยชน์สำหรับ SME และนักลงทุน <br />
-            เพิ่มความมั่นใจในการลงทุน
-          </p>
+      <HeroSection />
 
-          <div className="flex justify-center gap-4 mt-6 flex-wrap">
-            <button className="btn-green">เกี่ยวกับบริษัท</button>
-            <button className="btn-outline">การลงทุน</button>
-            <button className="btn-outline">การระดมทุน</button>
-          </div>
-        </div>
-
-        {/* Bottom Banner */}
-        <div className="absolute bottom-0 left-0 right-0 bg-investree-navy text-white text-sm md:text-base py-3">
-          เพื่อส่งเสริมการเข้าถึงทางการเงินของทุกคน
-          <span className="text-investree-green ml-1">ขอข้อมูลเพิ่ม</span>
-        </div>
-      </section>
-
-      {/* =======================
-          FAQ Section
-      ======================= */}
       <section className="section container py-[60px]">
         <div className="grid md:grid-cols-4 gap-10">
-          {/* Left Filter */}
-          <div>
-            <h2 className="text-[22px] font-bold text-investree-navy mb-4">
-              เกี่ยวกับบริษัท
-            </h2>
-            <p className="text-gray-600 mb-6">
-              เลือกหัวข้อคำถามเกี่ยวกับบริษัท
-            </p>
-            <div className="flex flex-wrap gap-3">
-              {categories.map((cat) => (
-                <button
-                  key={cat}
-                  onClick={() => setActiveCategory(cat)}
-                  className={`px-4 py-2 rounded-full text-[14px] border transition ${
-                    activeCategory === cat
-                      ? "bg-investree-green text-white border-investree-green"
-                      : "bg-white text-investree-black border-gray-300 hover:bg-gray-100"
-                  }`}
-                >
-                  {cat}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Right FAQ List */}
-          <div className="md:col-span-3">
-            {faqs.map((item, index) => (
-              <div
-                key={index}
-                className="border-b border-gray-200 py-4 cursor-pointer"
-                onClick={() => setOpenIndex(openIndex === index ? null : index)}
-              >
-                <div className="flex justify-between items-center">
-                  <h3 className="text-[16px] md:text-[17px] font-medium text-investree-navy">
-                    {item.question}
-                  </h3>
-                  <ChevronDown
-                    className={`w-5 h-5 transition-transform ${
-                      openIndex === index ? "rotate-180 text-investree-green" : "text-gray-500"
-                    }`}
-                  />
-                </div>
-
-                {openIndex === index && (
-                  <p className="mt-3 text-gray-600 text-[15px] leading-relaxed">
-                    {item.answer}
-                  </p>
-                )}
-              </div>
-            ))}
-
-            <div className="text-center mt-10">
-              <button className="px-6 py-3 border border-gray-300 rounded-full text-gray-600 hover:bg-gray-100 transition">
-                View More (9/15)
-              </button>
-            </div>
-          </div>
+          <FAQFilter
+            categories={categories}
+            activeCategory={activeCategory}
+            setActiveCategory={setActiveCategory}
+          />
+          <FAQList
+            faqs={faqs}
+            activeCategory={activeCategory}
+            openIndex={openIndex}
+            setOpenIndex={setOpenIndex}
+          />
         </div>
       </section>
 
-      {/* =======================
-          Footer
-      ======================= */}
       <Footer />
     </main>
   );
