@@ -35,6 +35,9 @@ export default function Navbar() {
           <Link href="/news-list" className="hover:text-investree-green transition">
             ข่าวสาร
           </Link>
+          <Link href="/blogs-list" className="hover:text-investree-green transition">
+            Blog
+          </Link>
         </nav>
 
         {/* Right: Language switch */}
