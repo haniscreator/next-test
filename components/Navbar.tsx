@@ -20,7 +20,7 @@ export default function Navbar() {
 
         {/* Center: Menu items */}
         <nav className="hidden md:flex items-center space-x-8 text-[18px] font-light text-investree-black">
-          <Link href="/" className="hover:text-investree-green transition">
+          <Link href="/about-us" className="hover:text-investree-green transition">
             เกี่ยวกับเรา
           </Link>
           <Link href="/" className="hover:text-investree-green transition">
