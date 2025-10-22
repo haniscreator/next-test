@@ -1,45 +1,25 @@
-import { fetchAPI } from "@/lib/api";
-import CarCard from "@/components/CarCard";
-import CarCarousel from "@/components/CarCarousel";
+"use client";
 
-export default async function HomePage() {
-  const cars = await fetchAPI("/cars");
-  const featuredCars = cars.filter((c: any) => c.isFeature);
-  const recentCars = [...cars].sort(
-    (a: any, b: any) =>
-      new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-  );
+import HeroSection from "@/components/home/HeroSection";
+import IntroSection from "@/components/home/IntroSection";
+import StatsSection from "@/components/home/StatsSection";
+import HowItWorksSection from "@/components/home/HowItWorksSection";
+import CommitmentSection from "@/components/home/CommitmentSection";
+import NewsSection from "@/components/home/NewsSection";
+import CTABanner from "@/components/home/CTABanner";
+import Footer from "@/components/home/Footer";
 
-  const latestCars = recentCars.slice(0, 3);
-
+export default function HomePage() {
   return (
-    <main className="max-w-6xl mx-auto p-6 space-y-10">
-      {/* Carousel */}
-      <CarCarousel cars={latestCars} />
-
-      {/* Recent Cars */}
-      <section>
-        <h2 className="text-2xl font-semibold mb-4">Recent Cars</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {recentCars.slice(0, 6).map((car: any) => (
-            <CarCard key={car.id} car={car} />
-          ))}
-        </div>
-      </section>
-
-      {/* Featured Cars */}
-      {featuredCars.length > 0 && (
-        <section>
-          <h2 className="text-2xl font-semibold mb-4 text-indigo-600">
-            Featured Cars
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {featuredCars.map((car: any) => (
-              <CarCard key={car.id} car={car} />
-            ))}
-          </div>
-        </section>
-      )}
+    <main className="font-inter text-[#111]">
+      <HeroSection />
+      <IntroSection />
+      <StatsSection />
+      <HowItWorksSection />
+      <CommitmentSection />
+      <NewsSection />
+      <CTABanner />
+      <Footer />
     </main>
   );
 }
