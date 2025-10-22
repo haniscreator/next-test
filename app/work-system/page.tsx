@@ -231,61 +231,245 @@ export default function WorkSystemPage() {
       </section>
 
       {/* =======================
-    5-Step Phone Carousel (Images Only, No Shadow, Fixed Cut-Off)
+            5-Step Phone Carousel (Images Only, No Shadow, Fixed Cut-Off)
+        ======================= */}
+        <section className="py-[100px] bg-white text-center overflow-visible relative">
+        <div className="mb-10">
+            <h2 className="text-[26px] md:text-[32px] font-bold leading-[130%] text-investree-navy">
+            เส้นทางสู่การระดมทุนของคุณ <br />
+            <span className="text-investree-green">ง่ายๆ ใน 5 ขั้นตอน</span>
+            </h2>
+        </div>
+
+        <div className="relative flex justify-center items-center">
+            <div className="flex gap-8 transition-transform duration-700 ease-in-out">
+            {phoneSlides.map((item, index) => {
+                const isActive = index === currentPhone;
+                return (
+                <div
+                    key={item.id}
+                    className={`transition-all duration-700 ease-in-out flex-shrink-0 flex justify-center ${
+                    isActive
+                        ? "scale-105 opacity-100 z-20"
+                        : "scale-90 opacity-60 z-10 mt-6"
+                    }`}
+                    style={{
+                    width: isActive ? "270px" : "220px",
+                    height: isActive ? "520px" : "460px",
+                    }}
+                >
+                    <img
+                    src={item.image}
+                    alt={`Phone step ${item.id}`}
+                    className={`object-contain rounded-[28px] transition-all duration-700 ${
+                        isActive ? "h-[520px]" : "h-[460px]"
+                    }`}
+                    />
+                </div>
+                );
+            })}
+            </div>
+        </div>
+
+        {/* Pagination Dots */}
+        <div className="flex justify-center mt-8 space-x-2">
+            {phoneSlides.map((_, i) => (
+            <button
+                key={i}
+                onClick={() => setCurrentPhone(i)}
+                className={`w-3 h-3 rounded-full transition ${
+                i === currentPhone
+                    ? "bg-investree-green"
+                    : "bg-gray-300 hover:bg-gray-400"
+                }`}
+            />
+            ))}
+        </div>
+        </section>
+
+        {/* =======================
+    Crowdfunding Qualification Section
 ======================= */}
-<section className="py-[100px] bg-white text-center overflow-visible relative">
-  <div className="mb-10">
+<section className="container bg-white border border-gray-200 shadow-md rounded-[5px] p-10 mt-20">
+  <div className="grid md:grid-cols-2 gap-10 items-start">
+    {/* Left Column */}
+    <div>
+      <h2 className="text-[22px] md:text-[28px] font-bold leading-[130%] text-investree-navy mb-2">
+        คุณสมบัติ
+      </h2>
+      <h3 className="text-[20px] md:text-[26px] font-bold leading-[130%] text-investree-green">
+        ของผู้ขอระดมทุน <br />
+        <span className="text-investree-navy">Crowdfunding</span>
+      </h3>
+    </div>
+
+    {/* Right Column */}
+    <div className="text-[15px] md:text-[16px] text-gray-700 space-y-4 leading-[160%]">
+      <p>
+        <span className="text-investree-green font-semibold">ระยะเวลาดำเนินธุรกิจ</span> 
+        อย่างน้อย 1 ปีขึ้นไป เพื่อแสดงความมีเสถียรภาพของกิจการ
+      </p>
+      <p>
+        <span className="text-investree-green font-semibold">สถานะกิจการที่ชัดเจน</span> 
+        เช่น จดทะเบียนนิติบุคคล มีบัญชีรายรับรายจ่ายที่ถูกต้องตามกฎหมาย
+      </p>
+      <p>
+        <span className="text-investree-green font-semibold">ผู้ถือหุ้น</span> 
+        ต้องเป็นบุคคลสัญชาติไทยหรือถือหุ้นโดยคนไทยเกิน 50% 
+        (สำหรับบริษัทจำกัด หรือห้างหุ้นส่วนจำกัด)
+      </p>
+      <p>
+        <span className="text-investree-green font-semibold">มีแผนการใช้เงินที่ชัดเจน</span> 
+        และมีความสามารถในการชำระคืนอย่างเหมาะสม
+      </p>
+    </div>
+  </div>
+</section>
+
+    {/* =======================
+    Success Stories Carousel Section (with spacing + arrows)
+======================= */}
+<section className="py-[120px] bg-white text-center relative overflow-visible">
+  {/* Header */}
+  <div className="mb-12">
     <h2 className="text-[26px] md:text-[32px] font-bold leading-[130%] text-investree-navy">
-      เส้นทางสู่การระดมทุนของคุณ <br />
-      <span className="text-investree-green">ง่ายๆ ใน 5 ขั้นตอน</span>
+      เรื่องราวความสำเร็จ...
+      <span className="text-investree-green">จากผู้ประกอบการเช่นคุณ</span>
     </h2>
+    <p className="text-gray-600 text-[15px] md:text-[16px] mt-3 max-w-2xl mx-auto leading-[160%]">
+      ฟังเรื่องราวจากผู้ประกอบการ SME ที่ได้รับประสบการณ์และแรงบันดาลใจ 
+      จากการระดมทุนผ่านแพลตฟอร์มของ{" "}
+      <span className="text-investree-green">Investree</span>
+    </p>
   </div>
 
-  <div className="relative flex justify-center items-center">
-    <div className="flex gap-8 transition-transform duration-700 ease-in-out">
-      {phoneSlides.map((item, index) => {
-        const isActive = index === currentPhone;
+  {/* Carousel */}
+  <div className="relative flex justify-center items-center pt-6">
+    {/* Left Arrow */}
+    <button
+      className="absolute left-2 md:left-10 bg-white shadow-md border border-gray-200 w-10 h-10 rounded-full flex items-center justify-center hover:bg-gray-50 transition z-30"
+      aria-label="Previous"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        className="w-5 h-5 text-investree-navy"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+      </svg>
+    </button>
+
+    {/* Cards */}
+    <div className="flex gap-6 transition-transform duration-700 ease-in-out">
+      {[
+        {
+          id: 1,
+          cover: "/images/c1.png",
+          profile: "/images/c1-person.png",
+          title: "การระดมทุนคราวด์ฟันดิ้งช่วยเปลี่ยนชีวิตให้ธุรกิจ SME",
+          name: "คุณสุนิสา แซ่ตั้ง",
+          role: "ผู้ก่อตั้งบริษัท ฮาร์ทลี่ จำกัด",
+        },
+        {
+          id: 2,
+          cover: "/images/c2.png",
+          profile: "/images/c2-person.png",
+          title: "การระดมทุนคราวด์ฟันดิ้งช่วยผลักดันและสร้างโอกาสใหม่ในธุรกิจ",
+          name: "คุณปกรณ์ จันทร์ศรี",
+          role: "เจ้าของกิจการ ร้านอาหารไทย",
+        },
+        {
+          id: 3,
+          cover: "/images/c3.png",
+          profile: "/images/c3-person.png",
+          title: "การระดมทุนคราวด์ฟันดิ้งช่วยขยายกิจการได้อย่างมั่นคง",
+          name: "คุณอัญญา รัตนศิริพงศ์",
+          role: "CEO & Co-Founder บริษัท ฟูดเทค จำกัด",
+        },
+      ].map((item, index) => {
+        const isActive = index === 1; // Default middle item active
         return (
           <div
             key={item.id}
-            className={`transition-all duration-700 ease-in-out flex-shrink-0 flex justify-center ${
-              isActive
-                ? "scale-105 opacity-100 z-20"
-                : "scale-90 opacity-60 z-10 mt-6"
+            className={`transition-all duration-700 ease-in-out flex-shrink-0 rounded-2xl overflow-hidden ${
+              isActive ? "scale-105 z-20 opacity-100" : "scale-90 z-10 opacity-70 mt-8"
             }`}
-            style={{
-              width: isActive ? "270px" : "220px",
-              height: isActive ? "520px" : "460px",
-            }}
+            style={{ width: isActive ? "360px" : "300px" }}
           >
-            <img
-              src={item.image}
-              alt={`Phone step ${item.id}`}
-              className={`object-contain rounded-[28px] transition-all duration-700 ${
-                isActive ? "h-[520px]" : "h-[460px]"
-              }`}
-            />
+            {/* Card */}
+            <div className="relative rounded-2xl overflow-hidden shadow-md">
+              <img
+                src={item.cover}
+                alt={item.title}
+                className="w-full h-[220px] object-cover"
+              />
+
+              {/* Overlay */}
+              <div className="absolute inset-0 bg-black/40 flex items-end p-4">
+                <h3 className="text-white text-left text-[16px] md:text-[18px] font-semibold leading-[140%]">
+                  {item.title}
+                </h3>
+              </div>
+            </div>
+
+            {/* Person Info */}
+            <div className="flex items-center justify-center gap-3 mt-5">
+              <img
+                src={item.profile}
+                alt={item.name}
+                className="w-[48px] h-[48px] rounded-full object-cover"
+              />
+              <div className="text-left">
+                <p className="text-[15px] font-semibold text-investree-navy">
+                  {item.name}
+                </p>
+                <p className="text-[14px] text-gray-500">{item.role}</p>
+              </div>
+            </div>
+
+            {/* Success Label */}
+            <div className="flex justify-center mt-3">
+              <span className="inline-block bg-investree-green text-white px-4 py-1 rounded-full text-sm">
+                สำเร็จแล้ว
+              </span>
+            </div>
           </div>
         );
       })}
     </div>
+
+    {/* Right Arrow */}
+    <button
+      className="absolute right-2 md:right-10 bg-white shadow-md border border-gray-200 w-10 h-10 rounded-full flex items-center justify-center hover:bg-gray-50 transition z-30"
+      aria-label="Next"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        className="w-5 h-5 text-investree-navy"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+      </svg>
+    </button>
   </div>
 
   {/* Pagination Dots */}
-  <div className="flex justify-center mt-8 space-x-2">
-    {phoneSlides.map((_, i) => (
+  <div className="flex justify-center mt-10 space-x-2">
+    {[1, 2, 3].map((i) => (
       <button
         key={i}
-        onClick={() => setCurrentPhone(i)}
         className={`w-3 h-3 rounded-full transition ${
-          i === currentPhone
-            ? "bg-investree-green"
-            : "bg-gray-300 hover:bg-gray-400"
+          i === 2 ? "bg-investree-green" : "bg-gray-300 hover:bg-gray-400"
         }`}
       />
     ))}
   </div>
 </section>
+
 
 
       {/* =======================
