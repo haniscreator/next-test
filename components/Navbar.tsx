@@ -23,7 +23,7 @@ export default function Navbar() {
           <Link href="/about-us" className="hover:text-investree-green transition">
             เกี่ยวกับเรา
           </Link>
-          <Link href="/" className="hover:text-investree-green transition">
+          <Link href="/work-system" className="hover:text-investree-green transition">
             ระบบงาน
           </Link>
           <Link href="/" className="hover:text-investree-green transition">
