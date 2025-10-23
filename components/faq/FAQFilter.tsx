@@ -3,7 +3,7 @@ interface FAQFilterProps {
     activeCategory: string;
     setActiveCategory: (category: string) => void;
   }
-  
+  export const dynamic = 'force-dynamic'; 
   export default function FAQFilter({
     categories,
     activeCategory,

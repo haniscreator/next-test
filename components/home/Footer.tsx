@@ -1,7 +1,11 @@
+import Image from "next/image";
+
+export const dynamic = "force-dynamic";
+
 export default function Footer() {
   return (
     <footer className="bg-investree-navy text-white py-10 text-sm md:text-base">
-      {/* ✅ Custom local container for balanced padding */}
+      {/* ✅ Container */}
       <div className="max-w-6xl mx-auto px-6 md:px-10 grid md:grid-cols-3 gap-8">
         {/* Column 1 */}
         <div>
@@ -25,28 +29,37 @@ export default function Footer() {
         <div>
           <h3 className="font-medium mb-3 text-[18px]">Social Media</h3>
           <div className="flex items-center gap-4">
+            {/* ✅ Facebook */}
             <a
               href="https://www.facebook.com/investreeth"
               target="_blank"
               rel="noopener noreferrer"
               className="hover:opacity-80 transition"
             >
-              <img
+              <Image
                 src="/images/icon-facebook.svg"
                 alt="Facebook"
+                width={28}
+                height={28}
                 className="w-6 h-6 md:w-7 md:h-7"
+                priority={false}
               />
             </a>
+
+            {/* ✅ LinkedIn */}
             <a
               href="https://www.linkedin.com/company/investree-thailand"
               target="_blank"
               rel="noopener noreferrer"
               className="hover:opacity-80 transition"
             >
-              <img
+              <Image
                 src="/images/icon-linkedin.svg"
                 alt="LinkedIn"
+                width={28}
+                height={28}
                 className="w-6 h-6 md:w-7 md:h-7"
+                priority={false}
               />
             </a>
           </div>

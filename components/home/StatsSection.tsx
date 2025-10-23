@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic';
 export default function StatsSection() {
   const stats = [
     { value: "3.0", label: "ระดมทุนสำเร็จ (ล้านบาท)" },

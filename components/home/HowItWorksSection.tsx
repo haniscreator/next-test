@@ -1,3 +1,7 @@
+import Image from "next/image";
+
+export const dynamic = "force-dynamic";
+
 export default function HowItWorksSection() {
   const steps = [
     "SME ส่งแผนเสนอขาย",
@@ -17,13 +21,18 @@ export default function HowItWorksSection() {
 
         {/* Image + Steps */}
         <div className="relative flex flex-col md:flex-row items-center justify-center gap-10 mt-10">
-          {/* Image */}
-          <div className="md:w-1/2">
-            <img
-              src="/images/phone-demo.png"
-              alt="App Preview"
-              className="rounded-2xl shadow-card mx-auto"
-            />
+          {/* ✅ Optimized Image */}
+          <div className="md:w-1/2 flex justify-center">
+            <div className="relative w-[300px] md:w-[400px] h-[500px]">
+              <Image
+                src="/images/phone-demo.png"
+                alt="App Preview"
+                fill
+                className="rounded-2xl shadow-card object-contain"
+                priority
+                sizes="(max-width: 768px) 80vw, 400px"
+              />
+            </div>
           </div>
 
           {/* Step List */}

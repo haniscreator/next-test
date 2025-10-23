@@ -10,7 +10,7 @@ interface FAQListProps {
   openIndex: number | null;
   setOpenIndex: (index: number | null) => void;
 }
-
+export const dynamic = 'force-dynamic';
 export default function FAQList({
   faqs,
   activeCategory,

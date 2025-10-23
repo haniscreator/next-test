@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic';
 export default function CTABanner() {
   return (
     <section className="section bg-investree-navy text-white text-center px-4 md:px-6 mb-[60px] md:mb-[80px] rounded-2xl max-w-7xl mx-auto">

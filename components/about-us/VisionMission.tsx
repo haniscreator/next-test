@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic';
 export default function VisionMission() {
     return (
       <section className="section container text-center md:text-left py-20">

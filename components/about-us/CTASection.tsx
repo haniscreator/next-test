@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic';
 export default function CTASection() {
     return (
       <section className="bg-gradient-to-r from-investree-navy to-investree-blue text-white text-center py-16 rounded-none md:rounded-2xl container mb-20 shadow-lg">

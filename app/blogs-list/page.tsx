@@ -1,69 +1,56 @@
-"use client";
-
-import { useEffect, useState } from "react";
-import Footer from "@/components/home/Footer";
 import { fetchAPI } from "@/lib/api";
+import Footer from "@/components/home/Footer";
 import HeroSection from "@/components/blogs-list/HeroSection";
 import FeaturedBlog from "@/components/blogs-list/FeaturedBlog";
 import BlogFilterList from "@/components/blogs-list/BlogFilterList";
 
-export default function BlogsListPage() {
-  const [blogs, setBlogs] = useState<any[]>([]);
-  const [categories, setCategories] = useState<any[]>([]);
-  const [activeCategory, setActiveCategory] = useState<string>("all");
-  const [featuredBlog, setFeaturedBlog] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
+export const dynamic = "force-dynamic";
 
-  function getImageUrl(image: any) {
-    if (!image) return "/images/news-1.png";
-    return image.url?.startsWith("http")
-      ? image.url
-      : `${process.env.NEXT_PUBLIC_STRAPI_URL?.replace("/api", "")}${image.url}`;
-  }
+// ✅ Define a type-safe interface for image
+interface BlogImage {
+  url: string;
+  formats?: {
+    small?: { url: string };
+    medium?: { url: string };
+    large?: { url: string };
+  };
+}
 
-  useEffect(() => {
-    async function loadData() {
-      try {
-        const blogsData = await fetchAPI("/blogs?populate=*");
-        const categoriesData = await fetchAPI("/blog-categories");
+export default async function BlogsListPage() {
+  const blogsData = await fetchAPI("/blogs?populate=*");
+  const categoriesData = await fetchAPI("/blog-categories");
 
-        const sortedBlogs = blogsData.sort(
-          (a: any, b: any) =>
-            new Date(b.releaseDate).getTime() - new Date(a.releaseDate).getTime()
-        );
-
-        setBlogs(sortedBlogs);
-        setCategories(categoriesData);
-        setFeaturedBlog(sortedBlogs.find((b: any) => b.isFeatured === true));
-      } catch (error) {
-        console.error("❌ Failed to load blog data", error);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    loadData();
-  }, []);
-
-  if (loading) {
+  if (!blogsData || blogsData.length === 0) {
     return (
-      <main className="min-h-screen flex items-center justify-center text-gray-600">
-        กำลังโหลดข้อมูล...
+      <main className="section container text-center text-gray-500">
+        ไม่พบบทความในขณะนี้
       </main>
     );
   }
+
+  const sortedBlogs = [...blogsData].sort(
+    (a, b) =>
+      new Date(b.releaseDate).getTime() - new Date(a.releaseDate).getTime()
+  );
+
+  const featuredBlog = sortedBlogs.find((b) => b.isFeatured) || sortedBlogs[0];
+
+  // ✅ Now strongly typed parameter
+  const getImageUrl = (image: BlogImage | undefined): string => {
+    if (!image) return "/images/news-1.png";
+    return (
+      image.formats?.medium?.url ||
+      image.formats?.small?.url ||
+      image.url ||
+      "/images/news-1.png"
+    );
+  };
 
   return (
     <main className="bg-white">
       <HeroSection />
       <FeaturedBlog featuredBlog={featuredBlog} getImageUrl={getImageUrl} />
-      <BlogFilterList
-        blogs={blogs}
-        categories={categories}
-        activeCategory={activeCategory}
-        setActiveCategory={setActiveCategory}
-        getImageUrl={getImageUrl}
-      />
+      <BlogFilterList blogs={sortedBlogs} categories={categoriesData} />
       <Footer />
     </main>
   );

@@ -9,7 +9,7 @@ import QualificationSection from "@/components/work-system/QualificationSection"
 import SuccessStoriesCarousel from "@/components/work-system/SuccessStoriesCarousel";
 import CTASection from "@/components/work-system/CTASection";
 import Footer from "@/components/home/Footer";
-
+export const dynamic = 'force-dynamic';
 export default function WorkSystemPage() {
   return (
     <main className="bg-white">

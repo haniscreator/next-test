@@ -1,3 +1,7 @@
+import Image from "next/image";
+
+export const dynamic = "force-dynamic";
+
 export default function NewsSection() {
   const news = [
     {
@@ -35,12 +39,17 @@ export default function NewsSection() {
               key={item.id}
               className="min-w-[280px] md:min-w-0 bg-investree-grayBg rounded-2xl shadow-card p-4 flex-shrink-0"
             >
-              {/* Image */}
-              <img
-                src={item.image}
-                alt={item.title}
-                className="rounded-xl w-full h-[180px] object-cover mb-4"
-              />
+              {/* ✅ Optimized Image */}
+              <div className="relative w-full h-[180px] mb-4">
+                <Image
+                  src={item.image}
+                  alt={item.title}
+                  fill
+                  className="rounded-xl object-cover"
+                  sizes="(max-width: 768px) 80vw, 33vw"
+                  priority={false}
+                />
+              </div>
 
               {/* Date */}
               <p className="text-investree-navy text-sm">{item.date}</p>

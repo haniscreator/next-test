@@ -5,7 +5,7 @@ import HeroSection from "@/components/faq/HeroSection";
 import FAQFilter from "@/components/faq/FAQFilter";
 import FAQList from "@/components/faq/FAQList";
 import Footer from "@/components/home/Footer";
-
+export const dynamic = 'force-dynamic';
 export default function FAQPage() {
   const categories = ["หัวข้อทั้งหมด", "ระดมทุน", "ข้อเสนอ", "รับเงิน", "ค้นเงิน"];
   const [activeCategory, setActiveCategory] = useState("หัวข้อทั้งหมด");

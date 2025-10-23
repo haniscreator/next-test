@@ -6,7 +6,7 @@ import { useEffect } from "react";
 
 const STRAPI_URL = process.env.NEXT_PUBLIC_STRAPI_URL || "http://localhost:1337/api";
 const STRAPI_TOKEN = process.env.NEXT_PUBLIC_STRAPI_TOKEN || "";
-
+export const dynamic = 'force-dynamic';
 export default function SyncUserToStrapi() {
   const { isSignedIn, user } = useUser();
 

@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic';
 export default function IntroSection() {
   return (
     <section className="section bg-white">
