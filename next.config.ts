@@ -1,21 +1,25 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // ✅ Enable standalone output for Docker
+  output: "standalone",
+
+  // ✅ Optimize remote image handling
   images: {
     remotePatterns: [
-      // ✅ Allow Cloudinary-hosted images (for production)
+      // Allow Cloudinary-hosted images (for production)
       {
         protocol: "https",
         hostname: "res.cloudinary.com",
       },
-      // ✅ Allow Strapi backend images inside Docker (local dev)
+      // Allow Strapi backend images (inside Docker network)
       {
         protocol: "http",
         hostname: "backend",
         port: "1337",
         pathname: "/uploads/**",
       },
-      // ✅ Allow localhost:1337 (for when you run Strapi directly)
+      // Allow localhost:1337 (for local dev outside Docker)
       {
         protocol: "http",
         hostname: "localhost",
@@ -24,6 +28,14 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+
+  // ✅ Optional: reduce image size & runtime bloat for Docker
+  experimental: {
+    optimizePackageImports: ["lucide-react"], // example optimization
+  },
+
+  // ✅ Optional: disable telemetry in Docker containers
+  telemetry: false,
 };
 
 export default nextConfig;
